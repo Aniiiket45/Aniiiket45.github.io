@@ -4437,48 +4437,29 @@ three/build/three.module.js:
    *)
 */
 </script><script>
-/* Original background loop, synthesised in the browser (no audio files). Off until the visitor taps Music. */
+/* "Battle Symphony" by Linkin Park, played in YouTube's own player. Off until the visitor taps Music. */
 (function(){
-var btn=document.getElementById('music'),AC=window.AudioContext||window.webkitAudioContext;
-if(!btn)return; if(!AC){btn.hidden=true;return}
-var ac,out,noise,timer,next=0,step=0,on=false,E=60/108/2;
-var MEL=[76,0,79,81,79,0,76,74, 72,0,74,76,74,0,69,0, 72,74,76,0,79,0,81,79, 76,0,74,0,74,76,79,0,
-         81,0,84,81,79,0,76,79, 81,0,79,76,74,0,76,0, 79,76,74,72,74,0,76,74, 72,0,0,0,67,69,72,74];
-var BASS=[48,45,53,55,48,45,53,55];
-function hz(m){return 440*Math.pow(2,(m-69)/12)}
-function tone(type,f,t,peak,len,to){
- var o=ac.createOscillator(),g=ac.createGain();
- o.type=type;o.frequency.setValueAtTime(f,t);
- if(to)o.frequency.exponentialRampToValueAtTime(to,t+len*.6);
- g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+.008);
- g.gain.exponentialRampToValueAtTime(.0001,t+len);
- o.connect(g).connect(out);o.start(t);o.stop(t+len+.02)}
-function shake(t,peak){
- var n=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();
- n.buffer=noise;f.type='highpass';f.frequency.value=6500;
- g.gain.setValueAtTime(peak,t);g.gain.exponentialRampToValueAtTime(.0001,t+.05);
- n.connect(f).connect(g).connect(out);n.start(t);n.stop(t+.06)}
-function play(i,t){
- var b=i%8,m=MEL[i],root=BASS[i>>3];
- if(i%2)t+=E*.12;
- if(m){tone('triangle',hz(m),t,.16,.42);tone('sine',hz(m+12),t,.035,.22)}
- if(b===0||b===3||b===4)tone('sine',hz(b===3?root+7:root),t,.22,.34);
- if(b===0||b===5)tone('sine',130,t,.3,.2,55);
- if(b===2||b===6||b===7)tone('triangle',392,t,b===7?.05:.09,.08,330);
- shake(t,b%2?.05:.025)}
-function tick(){while(next<ac.currentTime+.25){play(step,next);next+=E;step=(step+1)%64}}
-function setup(){
- ac=new AC();out=ac.createGain();out.gain.value=0;out.connect(ac.destination);
- noise=ac.createBuffer(1,ac.sampleRate*.1,ac.sampleRate);
- var d=noise.getChannelData(0);for(var k=0;k<d.length;k++)d[k]=Math.random()*2-1}
-function run(){
- ac.resume();clearInterval(timer);next=ac.currentTime+.06;
- out.gain.cancelScheduledValues(ac.currentTime);out.gain.setValueAtTime(0,ac.currentTime);
- out.gain.linearRampToValueAtTime(.55,ac.currentTime+.6);tick();timer=setInterval(tick,60)}
-function halt(){clearInterval(timer);out.gain.cancelScheduledValues(ac.currentTime);out.gain.setValueAtTime(0,ac.currentTime);ac.suspend()}
+var VIDEO='D7ab595h0AU', START=50, END=80; /* seconds: the part that plays and repeats */
+var btn=document.getElementById('music'),box=null,player=null;
+if(!btn)return;
+function hook(frame){
+ function make(){ if(!frame.isConnected)return;
+  player=new YT.Player(frame,{events:{onStateChange:function(e){
+   if(e.data===YT.PlayerState.ENDED)e.target.loadVideoById({videoId:VIDEO,startSeconds:START,endSeconds:END})}}})}
+ if(window.YT&&YT.Player)return make();
+ window.onYouTubeIframeAPIReady=make;
+ if(!document.getElementById('ytapi')){var t=document.createElement('script');t.id='ytapi';t.src='https://www.youtube.com/iframe_api';document.head.appendChild(t)}}
+function open(){
+ box=document.createElement('div');
+ box.style.cssText='position:fixed;right:12px;top:76px;width:200px;height:200px;z-index:4;border-radius:14px;overflow:hidden;background:#000;box-shadow:0 8px 24px rgba(0,0,0,.35)';
+ var f=document.createElement('iframe');
+ f.width=200;f.height=200;f.title='Battle Symphony by Linkin Park';f.allow='autoplay; encrypted-media';f.style.border='0';
+ f.src='https://www.youtube.com/embed/'+VIDEO+'?autoplay=1&playsinline=1&enablejsapi=1&start='+START+'&end='+END+'&origin='+encodeURIComponent(location.origin);
+ box.appendChild(f);document.body.appendChild(box);hook(f)}
+function close(){if(box)box.remove();box=player=null}
 btn.addEventListener('click',function(){
- try{if(!ac)setup();on=!on;on?run():halt()}catch(e){on=false}
- btn.setAttribute('aria-pressed',String(on))});
-document.addEventListener('visibilitychange',function(){if(on)document.hidden?halt():run()});
+ box?close():open();btn.setAttribute('aria-pressed',String(!!box))});
+document.addEventListener('visibilitychange',function(){
+ if(document.hidden&&player&&player.pauseVideo)player.pauseVideo()});
 })();
 </script></body></html>
