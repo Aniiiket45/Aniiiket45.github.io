@@ -153,7 +153,7 @@ p=>{const r=$('ii').getBoundingClientRect(),st=stage.getBoundingClientRect(),h=r
 const pb=document.createElement('span');pb.style.cssText='display:inline-block;width:0;height:0';$('ii').append(pb);baseIn=pb.getBoundingClientRect().bottom-$('ii').getBoundingClientRect().top;pb.remove()};
 let baseIn=0;build();
 let sc=scrollY,mx=-999,my=-999,tx=0,ty=0,lx=0,ly=0,last=-1,on=1;addEventListener('pointermove',e=>{if(e.pointerType=='touch')return;const r=stage.getBoundingClientRect();mx=e.clientX-r.left;my=e.clientY-r.top;tx=(e.clientX/W-.5);ty=(e.clientY/H-.5)},{passive:true});
-let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(stage.clientWidth!=W||Math.abs(stage.clientHeight-H)>90)build()},160)});
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(stage.clientWidth!=W||Math.abs(stage.clientHeight-H)>1)build()},160)});
 new IntersectionObserver(e=>{on=e[0].isIntersecting}).observe(story);
 const G0=[18,20,23],G1=[243,244,244],bind=(b,p,c)=>{gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.vertexAttribPointer(at[p],3,gl.FLOAT,false,28,0);gl.vertexAttribPointer(at[c],4,gl.FLOAT,false,28,12)};
 const frame=now=>{if(dead)return;requestAnimationFrame(frame);const raw=scrollY-story.offsetTop;topb.classList.toggle('sol',raw>off[6]+pin[6]+30);if(!on&&last>=0)return;sc=calm?raw:Math.abs(raw-sc)>H*2.2?raw:mix(sc,raw,.14);
